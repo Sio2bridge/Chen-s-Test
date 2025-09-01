@@ -1,0 +1,13 @@
+.vscode/*
+.idea/*
+OUT/*
+DebugConfig/*
+Readme/*
+DebugConfig/*
+*.orig
+# *.s
+*.o
+*.lib
+*.bin
+*.d
+*.WORK
