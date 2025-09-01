@@ -1,6 +1,6 @@
 #include "pbdata.h"
 STRUCTSWITCH SwitchControl;
-UnionActStateFlag ActStateFlag, ResponsePulse, RelesaePulse, ShouldResponse, ShouldRelesae, DelayDischarge, CloseCondition,ActStateFlag1,UpdataStateFlag;
+UnionActStateFlag ActStateFlag, ResponsePulse, RelesaePulse, ShouldResponse, ShouldRelesae, DelayDischarge, CloseCondition, ActStateFlag1, UpdataStateFlag;
 UnionActFlag CanActFlag, AtartActFlag, StopActFlag, ActGapFlag, CanActionFlag;
 StructCapRun CapRun;
 UnionSendErrstate SendErrstate;
@@ -31,56 +31,58 @@ void SwitchSequenceControl(void)
 	/*********************************************第一组A******************************************************/
 	if (SwitchControl.Command[0] == 1) // 吸合指令
 	{
-		if ((NotAllow == CloseCondition.bit.A1)) //(ActStateFlag.bit.A1 == CLOSE) ||
+		//		if ((NotAllow == CloseCondition.bit.A1)) //(ActStateFlag.bit.A1 == CLOSE) ||
+		//		{
+		//			SwitchControl.Command[0] = 0;
+		//			return;
+		//		}
+		//		else
+		//		{
+
+		//		}
+		if (SYS_RunState.bit.Manual_Auto == AnalogSwitch) // 模拟投切只亮灯
 		{
+			ActStateFlag.bit.A1 = CLOSE;
+			//				LedState.bit.LedA1 = 1;
 			SwitchControl.Command[0] = 0;
-			return;
 		}
-		else
+		else if ((SYS_RunState.bit.Manual_Auto == Manual) || (SYS_RunState.bit.Manual_Auto == Auto)) // 手动/自动投切 亮灯+继电器动作
 		{
-			if (SYS_RunState.bit.Manual_Auto == AnalogSwitch) // 模拟投切只亮灯
+			if (CanActFlag.bit.A1Response || CapState.bit.Noload) // 继电器可以吸合
 			{
-				ActStateFlag.bit.A1 = CLOSE;
-				//				LedState.bit.LedA1 = 1;
-				SwitchControl.Command[0] = 0;
-			}
-			else if ((SYS_RunState.bit.Manual_Auto == Manual) || (SYS_RunState.bit.Manual_Auto == Auto)) // 手动/自动投切 亮灯+继电器动作
-			{
-				if (CanActFlag.bit.A1Response || CapState.bit.Noload) // 继电器可以吸合
+				if (RelayTest.TestStart)
 				{
-					if (RelayTest.TestStart)
+					if (RelayTest.GetActTime)
 					{
-						if (RelayTest.GetActTime)
-						{
-							Set_SysTickCounter(SysTickCounterUs);
-						}
-						AtartActFlag.bit.A1Response = 1;
-						AtartActFlag.bit.A1Relesae = 0;
-						LedState.bit.LedA1 = 1;
+						Set_SysTickCounter(SysTickCounterUs);
 					}
-					DelayA1_Close;
-					ResponsePulse.bit.A1 = 1;
-					CanActFlag.bit.A1Response = 0;
-					ShouldResponse.bit.A1 = 1;
-					SwitchControl.Command[0] = 0;
+					AtartActFlag.bit.A1Response = 1;
+					AtartActFlag.bit.A1Relesae = 0;
+					LedState.bit.LedA1 = 1;
+				}
+				DelayA1_Close;
+				ResponsePulse.bit.A1 = 1;
+				CanActFlag.bit.A1Response = 0;
+				ShouldResponse.bit.A1 = 1;
+				SwitchControl.Command[0] = 0;
+				ActGapFlag.bit.A1Response = 1;
+				CanActionFlag.bit.C1Response = 0;
+				if (CapState.bit.Noload)
+				{
+					ActStateFlag.bit.A1 = CLOSE;
 					ActGapFlag.bit.A1Response = 1;
-					CanActionFlag.bit.C1Response = 0;
-					if (CapState.bit.Noload)
-					{
-						ActStateFlag.bit.A1 = CLOSE;
-						ActGapFlag.bit.A1Response = 1;
-						DelayDischarge.bit.A1 = 1;
-						CapRun.ResponseNumber[0]++;
-						UpdataStateFlag.bit.A1=1;
-					}
-					if (SYS_RunState.bit.Manual_Auto == Manual)
-					{
-						CloseCondition.bit.A1 = NotAllow;
-					}
+					DelayDischarge.bit.A1 = 1;
+					CapRun.ResponseNumber[0]++;
+					UpdataStateFlag.bit.A1 = 1;
+				}
+				if (SYS_RunState.bit.Manual_Auto == Manual)
+				{
+					CloseCondition.bit.A1 = NotAllow;
 				}
 			}
 		}
 		ShouldRelesae.bit.A1 = 0;
+		action_indee = 1;
 		//				CanActionFlag.bit.C1Relesae	=0;
 	}
 	else if (SwitchControl.Command[0] == 2) // 释放指令
@@ -122,7 +124,7 @@ void SwitchSequenceControl(void)
 				{
 					ActStateFlag.bit.A1 = OPEN;
 					ActGapFlag.bit.A1Relesae = 1;
-					UpdataStateFlag.bit.A1=1;
+					UpdataStateFlag.bit.A1 = 1;
 				}
 				if (SYS_RunState.bit.Manual_Auto == Manual)
 				{
@@ -132,6 +134,7 @@ void SwitchSequenceControl(void)
 		}
 		//       }
 		ShouldResponse.bit.A1 = 0;
+		action_indee = 2;
 		//			  CanActionFlag.bit.A1Response	=0;
 	}
 	/*********************************************第一组C******************************************************/
@@ -176,7 +179,7 @@ void SwitchSequenceControl(void)
 						CanActionFlag.bit.C1Response = 0;
 						DelayDischarge.bit.C1 = 1;
 						CapRun.ResponseNumber[1]++;
-						UpdataStateFlag.bit.C1=1;
+						UpdataStateFlag.bit.C1 = 1;
 					}
 					if (SYS_RunState.bit.Manual_Auto == Manual)
 					{
@@ -226,7 +229,7 @@ void SwitchSequenceControl(void)
 				{
 					ActStateFlag.bit.C1 = OPEN;
 					CanActionFlag.bit.C1Relesae = 0;
-					UpdataStateFlag.bit.C1=1;
+					UpdataStateFlag.bit.C1 = 1;
 				}
 				if (SYS_RunState.bit.Manual_Auto == Manual)
 				{
@@ -280,7 +283,7 @@ void SwitchSequenceControl(void)
 						ActGapFlag.bit.A2Response = 1;
 						DelayDischarge.bit.A2 = 1;
 						CapRun.ResponseNumber[2]++;
-						UpdataStateFlag.bit.A2=1;
+						UpdataStateFlag.bit.A2 = 1;
 					}
 					if (SYS_RunState.bit.Manual_Auto == Manual)
 					{
@@ -330,7 +333,7 @@ void SwitchSequenceControl(void)
 				{
 					ActStateFlag.bit.A2 = OPEN;
 					ActGapFlag.bit.A2Relesae = 1;
-					UpdataStateFlag.bit.A2=1;
+					UpdataStateFlag.bit.A2 = 1;
 				}
 				if (SYS_RunState.bit.Manual_Auto == Manual)
 				{
@@ -383,7 +386,7 @@ void SwitchSequenceControl(void)
 						CanActionFlag.bit.C2Response = 0;
 						DelayDischarge.bit.C2 = 1;
 						CapRun.ResponseNumber[3]++;
-						UpdataStateFlag.bit.C2=1;
+						UpdataStateFlag.bit.C2 = 1;
 					}
 					if (SYS_RunState.bit.Manual_Auto == Manual)
 					{
@@ -431,7 +434,7 @@ void SwitchSequenceControl(void)
 				{
 					ActStateFlag.bit.C2 = OPEN;
 					CanActionFlag.bit.C2Relesae = 0;
-					UpdataStateFlag.bit.C2=1;
+					UpdataStateFlag.bit.C2 = 1;
 				}
 				if (SYS_RunState.bit.Manual_Auto == Manual)
 				{
@@ -543,7 +546,7 @@ void Delete_Delay_state(void)
 	{
 		if (ShouldResponse.bit.A1)
 		{
-			SwitchControl.Command[0]=0;
+			SwitchControl.Command[0] = 0;
 			if (ReadInputCDA1 == Bit_SET)
 			{
 				if (++SwitchTime[0] >= 4000) // 持续检测高电平1000ms
@@ -553,27 +556,27 @@ void Delete_Delay_state(void)
 					{
 						ActStateFlag.bit.A1 = CLOSE;
 						CapRun.ResponseNumber[0]++;
-						ShouldResponse.bit.A1=0;						
+						ShouldResponse.bit.A1 = 0;
 					}
-					UpdataStateFlag.bit.A1=1;
+					UpdataStateFlag.bit.A1 = 1;
 				}
 			}
 			else
 			{
 				SwitchTime[0] = 0;
-				if (++AdhesionTime[0] >= 24000) //6S
+				if (++AdhesionTime[0] >= 24000) // 6S
 				{
 					AdhesionTime[0] = 0;
 					AdhesionTime[0] = 24000;
 					ActStateFlag.bit.A1 = OPEN;
 					FaultStyle.bit.DelayA1 = 1; // 继电器不能吸合故障
-					UpdataStateFlag.bit.A1=1;
+					UpdataStateFlag.bit.A1 = 1;
 				}
 			}
 		}
 		else if (ShouldRelesae.bit.A1)
 		{
-			SwitchControl.Command[0]=0;
+			SwitchControl.Command[0] = 0;
 			if (ReadInputCDA1 == Bit_SET)
 			{
 				SwitchTime[0] = 0;
@@ -582,7 +585,7 @@ void Delete_Delay_state(void)
 					AdhesionTime[0] = 24000;
 					ActStateFlag.bit.A1 = CLOSE;
 					FaultStyle.bit.DelayA1 = 1; // 继电器粘连故障
-					UpdataStateFlag.bit.A1=1;
+					UpdataStateFlag.bit.A1 = 1;
 				}
 			}
 			else if (ReadInputCDA1 == Bit_RESET)
@@ -592,15 +595,15 @@ void Delete_Delay_state(void)
 				{
 					ActStateFlag.bit.A1 = OPEN;
 					DelayDischarge.bit.A1 = 1;
-					ShouldRelesae.bit.A1=0;
-					UpdataStateFlag.bit.A1=1;
+					ShouldRelesae.bit.A1 = 0;
+					UpdataStateFlag.bit.A1 = 1;
 				}
 			}
 		}
 
 		if (ShouldResponse.bit.C1)
 		{
-			SwitchControl.Command[1]=0;
+			SwitchControl.Command[1] = 0;
 			if (ReadInputCDC1 == Bit_SET)
 			{
 				if (++SwitchTime[2] >= 4000) // 持续检测高电平500ms
@@ -610,9 +613,9 @@ void Delete_Delay_state(void)
 					if (ActStateFlag.bit.C1 == OPEN)
 					{
 						ActStateFlag.bit.C1 = CLOSE;
-						ShouldResponse.bit.C1=0;						
+						ShouldResponse.bit.C1 = 0;
 					}
-					UpdataStateFlag.bit.C1=1;
+					UpdataStateFlag.bit.C1 = 1;
 				}
 			}
 			else
@@ -623,13 +626,13 @@ void Delete_Delay_state(void)
 					SwitchTime[2] = 24000;
 					ActStateFlag.bit.C1 = OPEN;
 					FaultStyle.bit.DelayC1 = 1; // 继电器不能吸合故障
-					UpdataStateFlag.bit.C1=1;
+					UpdataStateFlag.bit.C1 = 1;
 				}
 			}
 		}
 		else if (ShouldRelesae.bit.C1)
 		{
-			SwitchControl.Command[1]=0;
+			SwitchControl.Command[1] = 0;
 			if (ReadInputCDC1 == Bit_SET)
 			{
 				SwitchTime[2] = 0;
@@ -638,7 +641,7 @@ void Delete_Delay_state(void)
 					AdhesionTime[2] = 24000;
 					ActStateFlag.bit.C1 = CLOSE;
 					FaultStyle.bit.DelayC1 = 1; // 继电器粘连故障
-					UpdataStateFlag.bit.C1=1;
+					UpdataStateFlag.bit.C1 = 1;
 				}
 			}
 			else if (ReadInputCDC1 == Bit_RESET)
@@ -649,16 +652,16 @@ void Delete_Delay_state(void)
 				{
 					ActStateFlag.bit.C1 = OPEN;
 					DelayDischarge.bit.C1 = 1;
-					ShouldRelesae.bit.C1=0;
+					ShouldRelesae.bit.C1 = 0;
 					// DelayGap.bit.C1=1;
-					UpdataStateFlag.bit.C1=1;
+					UpdataStateFlag.bit.C1 = 1;
 				}
 			}
 		}
 
 		if (ShouldResponse.bit.A2)
 		{
-			SwitchControl.Command[2]=0;
+			SwitchControl.Command[2] = 0;
 			if (ReadInputCDA2 == Bit_SET)
 			{
 				if (++SwitchTime[3] >= 4000) // 持续检测高电平500ms
@@ -669,9 +672,9 @@ void Delete_Delay_state(void)
 					{
 						ActStateFlag.bit.A2 = CLOSE;
 						CapRun.ResponseNumber[3]++;
-						ShouldResponse.bit.A2=0;
+						ShouldResponse.bit.A2 = 0;
 					}
-					UpdataStateFlag.bit.A2=1;
+					UpdataStateFlag.bit.A2 = 1;
 				}
 			}
 			else
@@ -682,13 +685,13 @@ void Delete_Delay_state(void)
 					AdhesionTime[3] = 24000;
 					ActStateFlag.bit.A2 = OPEN;
 					FaultStyle.bit.DelayA2 = 1; // 继电器不能吸合故障
-					UpdataStateFlag.bit.A2=1;
+					UpdataStateFlag.bit.A2 = 1;
 				}
 			}
 		}
 		else if (ShouldRelesae.bit.A2)
 		{
-			SwitchControl.Command[2]=0;
+			SwitchControl.Command[2] = 0;
 			if (ReadInputCDA2 == Bit_SET)
 			{
 				SwitchTime[3] = 0;
@@ -697,7 +700,7 @@ void Delete_Delay_state(void)
 					AdhesionTime[3] = 24000;
 					ActStateFlag.bit.A2 = CLOSE;
 					FaultStyle.bit.DelayA2 = 1; // 继电器粘连故障
-					UpdataStateFlag.bit.A2=1;
+					UpdataStateFlag.bit.A2 = 1;
 				}
 			}
 			else if (ReadInputCDA2 == Bit_RESET)
@@ -707,15 +710,15 @@ void Delete_Delay_state(void)
 				{
 					ActStateFlag.bit.A2 = OPEN;
 					DelayDischarge.bit.A2 = 1;
-					ShouldRelesae.bit.A2=0;
-					UpdataStateFlag.bit.A2=1;
+					ShouldRelesae.bit.A2 = 0;
+					UpdataStateFlag.bit.A2 = 1;
 				}
 			}
 		}
 
 		if (ShouldResponse.bit.C2)
 		{
-			SwitchControl.Command[3]=0;
+			SwitchControl.Command[3] = 0;
 			if (ReadInputCDC2 == Bit_SET)
 			{
 				if (++SwitchTime[5] >= 4000) // 持续检测高电平500ms
@@ -725,9 +728,9 @@ void Delete_Delay_state(void)
 					if (ActStateFlag.bit.C2 == OPEN)
 					{
 						ActStateFlag.bit.C2 = CLOSE;
-						ShouldResponse.bit.C2=0;
+						ShouldResponse.bit.C2 = 0;
 					}
-					UpdataStateFlag.bit.C2=1;
+					UpdataStateFlag.bit.C2 = 1;
 				}
 			}
 			else
@@ -738,13 +741,13 @@ void Delete_Delay_state(void)
 					SwitchTime[5] = 24000;
 					ActStateFlag.bit.C2 = OPEN;
 					FaultStyle.bit.DelayC2 = 1; // 继电器不能吸合故障
-					UpdataStateFlag.bit.C2=1;
+					UpdataStateFlag.bit.C2 = 1;
 				}
 			}
 		}
 		else if (ShouldRelesae.bit.C2)
 		{
-			SwitchControl.Command[3]=0;
+			SwitchControl.Command[3] = 0;
 			if (ReadInputCDC2 == Bit_SET)
 			{
 				SwitchTime[5] = 0;
@@ -753,7 +756,7 @@ void Delete_Delay_state(void)
 					AdhesionTime[5] = 24000;
 					ActStateFlag.bit.C2 = CLOSE;
 					FaultStyle.bit.DelayC2 = 1; // 继电器粘连故障
-					UpdataStateFlag.bit.C2=1;
+					UpdataStateFlag.bit.C2 = 1;
 				}
 			}
 			else if (ReadInputCDC2 == Bit_RESET)
@@ -764,8 +767,8 @@ void Delete_Delay_state(void)
 				{
 					ActStateFlag.bit.C2 = OPEN;
 					DelayDischarge.bit.C2 = 1;
-					ShouldRelesae.bit.C2=0;
-					UpdataStateFlag.bit.C2=1;
+					ShouldRelesae.bit.C2 = 0;
+					UpdataStateFlag.bit.C2 = 1;
 				}
 			}
 		}
@@ -779,108 +782,108 @@ void Delete_Delay_state(void)
 		FaultStyle.bit.DelayB2 = 0;
 		FaultStyle.bit.DelayC2 = 0;
 	}
-	if(UpdataStateFlag.bit.A1 && UpdataStateFlag.bit.C1)
+	if (UpdataStateFlag.bit.A1 && UpdataStateFlag.bit.C1)
 	{
 		if ((ActStateFlag.bit.A1 == CLOSE) && (ActStateFlag.bit.C1 == CLOSE))
 		{
-			if((FaultStyle.bit.ZeroPointA1==0)&&(FaultStyle.bit.ZeroPointC1==0))
+			if ((FaultStyle.bit.ZeroPointA1 == 0) && (FaultStyle.bit.ZeroPointC1 == 0))
 			{
-			  ActStateFlag.bit.GC1 = 1;
-			  ActStateFlag1.bit.GC1 = 1;	
-			  LedState.bit.LedA1 = 1;
+				ActStateFlag.bit.GC1 = 1;
+				ActStateFlag1.bit.GC1 = 1;
+				LedState.bit.LedA1 = 1;
 			}
 		}
-		else  
-		{		
+		else
+		{
 			ActStateFlag.bit.GC1 = 0;
 			ActStateFlag1.bit.GC1 = 0;
-			if((Flag.bit.Alldisplay==0)&&(ErrNumber.Relay!=1)&&(ErrNumber.Relay!=3))
+			if ((Flag.bit.Alldisplay == 0) && (ErrNumber.Relay != 1) && (ErrNumber.Relay != 3))
 			{
-			  LedState.bit.LedA1 = 0;
+				LedState.bit.LedA1 = 0;
 			}
 		}
-		UpdataStateFlag.bit.A1 =0;
-		UpdataStateFlag.bit.C1=0;
-    }
-	if(UpdataStateFlag.bit.A2 && UpdataStateFlag.bit.C2)
+		UpdataStateFlag.bit.A1 = 0;
+		UpdataStateFlag.bit.C1 = 0;
+	}
+	if (UpdataStateFlag.bit.A2 && UpdataStateFlag.bit.C2)
 	{
-		   if ((ActStateFlag.bit.A2 == CLOSE) && (ActStateFlag.bit.C2 == CLOSE))
+		if ((ActStateFlag.bit.A2 == CLOSE) && (ActStateFlag.bit.C2 == CLOSE))
+		{
+			if ((FaultStyle.bit.ZeroPointA2 == 0) && (FaultStyle.bit.ZeroPointC2 == 0))
 			{
-				if((FaultStyle.bit.ZeroPointA2==0)&&(FaultStyle.bit.ZeroPointC2==0))
-				{
-				  ActStateFlag.bit.GC2 = 1;
-				  ActStateFlag1.bit.GC2 = 1;	
-				  LedState.bit.LedC1 = 1;
-				}
+				ActStateFlag.bit.GC2 = 1;
+				ActStateFlag1.bit.GC2 = 1;
+				LedState.bit.LedC1 = 1;
 			}
-			else
+		}
+		else
+		{
+			ActStateFlag.bit.GC2 = 0;
+			ActStateFlag1.bit.GC2 = 0;
+			if ((Flag.bit.Alldisplay == 0) && (ErrNumber.Relay != 4) && (ErrNumber.Relay != 6))
 			{
-				ActStateFlag.bit.GC2 = 0;
-				ActStateFlag1.bit.GC2 = 0;
-				if((Flag.bit.Alldisplay==0)&&(ErrNumber.Relay!=4)&&(ErrNumber.Relay!=6))
-				{					
-					LedState.bit.LedC1 = 0;
-				}
+				LedState.bit.LedC1 = 0;
 			}
-		UpdataStateFlag.bit.A2 =0;
-		UpdataStateFlag.bit.C2=0;	
-    }
+		}
+		UpdataStateFlag.bit.A2 = 0;
+		UpdataStateFlag.bit.C2 = 0;
+	}
 
 	if (SwitchControl.Command[0])
 	{
 		if (++CommandTime[0] >= 20000)
 		{
 			CommandTime[0] = 20000;
-			SwitchControl.Command[0]=0;
+			SwitchControl.Command[0] = 0;
 			FaultStyle.bit.ZeroPointA1 = 1;
 		}
 	}
 	else
 	{
 		CommandTime[0] = 0;
-//		FaultStyle.bit.ZeroPointA1 = 0;		
+		//		FaultStyle.bit.ZeroPointA1 = 0;
 	}
 	if (SwitchControl.Command[1])
 	{
 		if (++CommandTime[1] >= 20000)
 		{
 			CommandTime[1] = 20000;
-			SwitchControl.Command[1]=0;
+			SwitchControl.Command[1] = 0;
 			FaultStyle.bit.ZeroPointC1 = 1;
 		}
 	}
 	else
 	{
 		CommandTime[1] = 0;
-//		FaultStyle.bit.ZeroPointC1 = 0;
+		//		FaultStyle.bit.ZeroPointC1 = 0;
 	}
 	if (SwitchControl.Command[2])
 	{
 		if (++CommandTime[2] >= 20000)
 		{
 			CommandTime[2] = 20000;
-			SwitchControl.Command[2]=0;
+			SwitchControl.Command[2] = 0;
 			FaultStyle.bit.ZeroPointA2 = 1;
 		}
 	}
 	else
 	{
 		CommandTime[2] = 0;
-//		FaultStyle.bit.ZeroPointA2 = 0;
+		//		FaultStyle.bit.ZeroPointA2 = 0;
 	}
 	if (SwitchControl.Command[3])
 	{
 		if (++CommandTime[3] >= 20000)
 		{
 			CommandTime[3] = 20000;
-			SwitchControl.Command[3]=0;
+			SwitchControl.Command[3] = 0;
 			FaultStyle.bit.ZeroPointC2 = 1;
 		}
 	}
 	else
 	{
 		CommandTime[3] = 0;
-//		FaultStyle.bit.ZeroPointC2 = 0;
+		//		FaultStyle.bit.ZeroPointC2 = 0;
 	}
 }
 
@@ -916,7 +919,7 @@ int findMaxlestIndex(uint16_t arr[], uint16_t length)
 	return MaxlestIndex;
 }
 
-//void Get_ResponseORRelesae_RunTime(void)
+// void Get_ResponseORRelesae_RunTime(void)
 //{
 //	static uint16_t RunTime[2] = {0};
 //	static uint16_t UnRunTime[2] = {0};
@@ -1030,7 +1033,7 @@ int findMaxlestIndex(uint16_t arr[], uint16_t length)
 ////	}
 ////}
 
-//void Test_SwitchControl(void)
+// void Test_SwitchControl(void)
 //{
 //	static uint8_t RunTime = 0;
 //	static uint8_t index = 0;
@@ -1104,10 +1107,10 @@ int findMaxlestIndex(uint16_t arr[], uint16_t length)
 //		index = 0;
 //		number = 0;
 //	}
-//}
+// }
 
 ///**************************************检测是否空载******************************************* */
-//void Noload_detection(void)
+// void Noload_detection(void)
 //{
 //	static uint32_t NoloadTime[6] = {0};
 //	if ((ReadInputCDA1 == Bit_SET) && (ActStateFlag.bit.A1 != CLOSE))

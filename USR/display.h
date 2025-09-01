@@ -96,7 +96,7 @@ typedef struct
 } StructErrNumber;
 
 extern StructErrNumber ErrNumber;
-
+extern uint32_t action_count;
 void LED_GPIO_Configuration(void);
 void Display(void);
 void Updata_Display(void);
@@ -104,8 +104,8 @@ void Display_StateSign(void);
 void Display_FaultStyle(void);
 void HAL_GPIO_TogglePin(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin);
 void Err_state_control(void);
-void DataSeparation(uint32_t data);
-void DataSeparation2(uint32_t data);
+// void DataSeparation(uint32_t data);
+// void DataSeparation2(uint32_t data);
 void Clear_Display(void);
 //void display_All(void);
 void Updata_Display2(void);

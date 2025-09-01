@@ -4,7 +4,7 @@ void Function_Wdog_Init(void);
 
 int main(void)
 {
-	Function_Wdog_Init();
+	//Function_Wdog_Init();
 	RCC_Configuration(); // 系统时钟初始化
 	TM1621_GPIO_Configuration();
 	TM1621C_init();
@@ -16,9 +16,11 @@ int main(void)
 	Init_TIM2();
 	Init_TIM3();
 	srand((*(uint32_t *)(0x1FFFF7E8)) + (*(uint32_t *)(0x1FFFF7E8 + 8))); // 唯一UID版本
-	EXTI_Configuration_Init();
+//	EXTI_Configuration_Init();
 
 	SysTick_CLKSourceConfig(SysTick_CLKSource_HCLK_Div8);
+	CapState.all = 0xffff;
+	LedState.bit.BackLight = 1;
 	while (1)
 	{
 //		if (UpPower.Flag_1S)
@@ -45,7 +47,7 @@ int main(void)
 //		SaveCalbration();
 //		SaveProductInformation();
 //		SaveZeroCalbration();
-		IWDG_ReloadCounter(); // 每2s喂狗	*/
+		//IWDG_ReloadCounter(); // 每2s喂狗	*/
 	}
 }
 

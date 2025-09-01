@@ -33,7 +33,7 @@ void Init_TIM2(void)
 	TIM2_NVIC_Init();
 }
 // 延时标志位函数
-//void TIM2_Delay_Flag(void)
+// void TIM2_Delay_Flag(void)
 //{
 //	static uint8_t cnt_250us;
 //	/*=================================================================
@@ -125,46 +125,47 @@ void TIM2_IRQHandler(void)
 {
 	//	  static uint32_t delayT=0;
 	static uint8_t Tim_index = 0;
-//	static uint32_t delay1STime = 0;
+	//	static uint32_t delay1STime = 0;
 	if (TIM_GetITStatus(TIM2, TIM_IT_Update))
 	{
 		//        phase_angle_Compensate();
 		Get_PhaseDdfference_Time();
 		ActionTimePoint();
 
-//		if (Networking_Inf.network_state)
+		//		if (Networking_Inf.network_state)
+		//		{
+		//			if (++delay1STime >= 120000) // 开机延时6S
+		//			{
+		//				delay1STime = 120000;
+		//				delay1minSOK = 1;
+		//			}
+		//		}
+//		if (delay1minSOK)
 //		{
-//			if (++delay1STime >= 120000) // 开机延时6S
-//			{
-//				delay1STime = 120000;
-//				delay1minSOK = 1;
-//			}
+//			
 //		}
-		if (delay1minSOK)
-		{
-			SwitchSequenceControl();
-		}
-		else
-		{
-			SwitchControl.Command[0] = 0;
-			SwitchControl.Command[1] = 0;
-			SwitchControl.Command[2] = 0;
-			SwitchControl.Command[3] = 0;
-		}
+//		else
+//		{
+//			SwitchControl.Command[0] = 0;
+//			SwitchControl.Command[1] = 0;
+//			SwitchControl.Command[2] = 0;
+//			SwitchControl.Command[3] = 0;
+//		}
+		SwitchSequenceControl();
 		//				HAL_GPIO_TogglePin(GPIOA, GPIO_Pin_8);
 		switch (Tim_index++)
 		{
 		case 0:
-//			Power_Down_Protectiom();
+			//			Power_Down_Protectiom();
 			break;
 		case 1:
-//			Noload_detection();
+			//			Noload_detection();
 			break;
 		case 2:
-//			phase_angle_cal();
+			//			phase_angle_cal();
 			break;
 		case 3:
-//			TIM2_Delay_Flag();
+			//			TIM2_Delay_Flag();
 			break;
 		case 4:
 			if (RelayTest.TestStart == 0)
@@ -224,6 +225,30 @@ void TIM3_Updata_Configuration(uint32_t LoadValue)
 	TIM_ITConfig(TIM3, TIM_IT_Update, ENABLE);
 	TIM_Cmd(TIM3, ENABLE);
 }
+#define max_action 10000
+uint8_t err_action = 0;
+uint8_t action_indee = 0;
+void test(void)
+{
+	static uint8_t flag_3half, open_close;
+
+	if (flag_3half++ > 75 && start_test == 1 && action_count < max_action && err_action == 0)
+	{
+		flag_3half = 0;
+		if (open_close == 0)
+		{
+			SwitchControl.Command[0] = 1;
+			
+			open_close = 1;
+		}
+		else
+		{
+			SwitchControl.Command[0] = 2;
+			
+			open_close = 0;
+		}
+	}
+}
 
 void TIM3_IRQHandler(void)
 {
@@ -232,115 +257,15 @@ void TIM3_IRQHandler(void)
 	static uint8_t UpdataDisplayCount = 0;
 	if (TIM_GetITStatus(TIM3, TIM_IT_Update)) // 检查指定的TIM中断发生与否:TIM 中断源
 	{
-//		ADC.aADCxSavedData[0][Tim_index] = ADC_data[0];
-//		ADC.aADCxSavedData[1][Tim_index] = ADC_data[1];
-//		ADC.aADCxSavedData[2][Tim_index] = ADC_data[2];
-//		ADC.aADCxSavedData[3][Tim_index] = ADC_data[3];
-//		FFT_GetADCData();
+		//		ADC.aADCxSavedData[0][Tim_index] = ADC_data[0];
+		//		ADC.aADCxSavedData[1][Tim_index] = ADC_data[1];
+		//		ADC.aADCxSavedData[2][Tim_index] = ADC_data[2];
+		//		ADC.aADCxSavedData[3][Tim_index] = ADC_data[3];
+		//		FFT_GetADCData();
 		switch (Tim_index++)
 		{
 		case 0:
-//			HAL_GPIO_TogglePin(GPIOA, GPIO_Pin_8);
-//			if (ADC.data_Deal_flag)
-//			{
-//				AD_Sum(&ADC.aADCxSavedData[0][0], ADC.DCSumOfSquares, 2);
-//				memcpy(ADC.DCFinalADValue, ADC.DCSumOfSquares, sizeof(ADC.SumOfSquares));
-//				memset(ADC.DCSumOfSquares, 0, sizeof(ADC.DCSumOfSquares));
-//			}
-			break;
-		case 1:
-			if (ADC.data_Deal_flag)
-			{
-//				Calculated_reference_value(ADC.DCFinalADValue, ADC.DCBase, 2); // 计算基准值:
-//				Reference_Parameter_Comparison();
-			}
-			break;
-		case 2:
-			if (ADC.data_Deal_flag)
-			{
-//				AD_Effective_value(1);
-			}
-			break;
-		case 3:
-			if (ADC.data_Deal_flag)
-			{
-//				AD_Effective_value1(1);
-			}
-			break;
-		case 4:
-			if (ADC.data_Deal_flag)
-			{
-//				Sum_Square(&ADC.SSignal[0][0], ADC.SumOfSquares, 2); // 计算平方累加和
-//				memcpy(ADC.FinalADValue, ADC.SumOfSquares, sizeof(ADC.SumOfSquares));
-//				memset(ADC.SumOfSquares, 0, sizeof(ADC.SumOfSquares));
-			}
-			break;
-		case 5:
-			if (ADC.data_Deal_flag)
-			{
-//				Valid_Values_calculation(ADC.FinalADValue, ADC.Valid_Values, 2); // 计算AD有效值
-			}
-			break;
-		case 6:
-			if (ADC.data_Deal_flag)
-			{
-//				Power_factor_calculation(); // 计算电参数
-			}
-			break;
-		case 7:
-			if (ADC.data_Deal_flag)
-			{
-//				Power_factor_AvrCalculation();
-			}
-			break;
-		case 8:
-			if (ADC.data_Deal_flag)
-			{
-//				Powerfactor_calculation();
-			}
-			break;
-
-		case 9:
-			if (ADC.data_Deal_flag)
-			{
-//				QP_calculation();
-				//                ADC.data_Deal_flag = 0;
-			}
-			break;
-		case 10:
-			if (ADC.data_Deal_flag)
-			{
-//				DriveVoltage_calculation();
-//				ADC.data_Deal_flag = 0;
-			}
-			break;
-//		case 11:
-//			Temperature_calculation();
-//		case 12:
-//			if (Networking_Inf.network_state)
-//				VoltageLow_deal(Voltage.AVR, 0);
-//			break;
-//		case 13:
-//			if (Networking_Inf.network_state)
-//				TemperatureOver_deal(Temperature.AVR);
-//			break;
-//		case 14:
-//			if (Networking_Inf.network_state)
-//				VoltageOver_deal(Voltage.AVR, 0);
-//			break;
-//		case 15:
-//			// THDuOverLimit_deal(THDu.AVR,0);
-//			break;
-//		case 16:
-//			if (Networking_Inf.network_state)
-//				LowCurrent_deal(SecondSideCurrent.AVR * 10, 0);
-//			break;
-		case 17:
-//			SwitchCondition_deal();
-			break;
-		case 18:
-			//			if(Networking_Inf.network_state)
-			//             DriveVoltageFault_deal(DriveVoltage.Realtime);
+			test();
 			break;
 		case 19:
 			if (++TM1621C_Init == 25)
@@ -350,7 +275,7 @@ void TIM3_IRQHandler(void)
 			}
 			break;
 		case 20:
-//			FaultProtect_deal();
+			//			FaultProtect_deal();
 			break;
 		case 21:
 			Key_Processing();
@@ -388,19 +313,19 @@ void TIM3_IRQHandler(void)
 			break;
 		case 31:
 			TestDelayActTime_Init();
-//			Test_SwitchControl();
+			//			Test_SwitchControl();
 			break;
 		case 32:
-//			Get_ResponseORRelesae_RunTime();
+			//			Get_ResponseORRelesae_RunTime();
 			break;
 		case 33:
 			Discharge_DelayTime();
 			break;
 		case 34:
-//			Get_SendErr_state();
+			//			Get_SendErr_state();
 			break;
 		case 35:
-//			Constant_satisfaction();
+			//			Constant_satisfaction();
 			break;
 		case 36:
 			Updata_DelayAndActionTime();
@@ -418,30 +343,57 @@ void TIM3_IRQHandler(void)
 			Action_GapTime();
 			break;
 		case 49:
-//			if (UpdateFlag == 1) // 进入升级
-//			{
-//				erase_page(UpdataFlagAdr);
-//				FLASH_ProgramHalf(UpdataFlagAdr, 1, &UpdateFlag);
-//				__disable_irq();
-//				NVIC_SystemReset();
-//			}
+			//			if (UpdateFlag == 1) // 进入升级
+			//			{
+			//				erase_page(UpdataFlagAdr);
+			//				FLASH_ProgramHalf(UpdataFlagAdr, 1, &UpdateFlag);
+			//				__disable_irq();
+			//				NVIC_SystemReset();
+			//			}
 			break;
 		case 53:
 			CalibrationTime_limit();
 			break;
 		case 54:
-			AutoGetCT();
+			// AutoGetCT();
 			break;
 		case 62:
-			if (UpPower.time < 50)
+			if (action_indee == 1)
 			{
-				if (++UpPower.time >= 50)
+				action_indee = 0;
+				if (ReadInputCDA1 == 1) // 确实吸合了
 				{
-					UpPower.time = 50;
-					Cut_All_Cap();
-					UpPower.Flag_1S = 1;
+					// Do something for action_indee == 1
+				}
+				else
+				{
+					err_action = 1;
+					// Do something else for action_indee == 1
 				}
 			}
+			else if (action_indee == 2)
+			{
+				action_indee = 0;
+				if (ReadInputCDA1 == 0) // 确实断开了
+				{
+					action_count++;
+					// Do something for action_indee == 2
+				}
+				else
+				{
+					err_action = 1;
+					// Do something else for action_indee == 2
+				}
+			}
+			// if (UpPower.time < 50)
+			// {
+			// 	if (++UpPower.time >= 50)
+			// 	{
+			// 		UpPower.time = 50;
+			// 		Cut_All_Cap();
+			// 		UpPower.Flag_1S = 1;
+			// 	}
+			// }
 			break;
 		case 63:
 			Tim_index = 0;

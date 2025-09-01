@@ -61,7 +61,7 @@ typedef struct
 } StructUpPower;
 
 extern StructUpPower UpPower;
-
+extern uint8_t action_indee;
 void Init_TIM2(void);
 void Init_TIM3(void);
 void Init_TIM4(void);
