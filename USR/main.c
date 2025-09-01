@@ -4,57 +4,56 @@ void Function_Wdog_Init(void);
 
 int main(void)
 {
-	//Function_Wdog_Init();
+	// Function_Wdog_Init();
 	RCC_Configuration(); // 系统时钟初始化
 	TM1621_GPIO_Configuration();
 	TM1621C_init();
-//	bsp_UART_Init();
+	//	bsp_UART_Init();
 	Key_GPIO_Configuration();
 	LED_GPIO_Configuration();
 	Delay_GPIO_Configuration();
-//	ParSet_Enactment(0, 4);
+	//	ParSet_Enactment(0, 4);
 	Init_TIM2();
 	Init_TIM3();
 	srand((*(uint32_t *)(0x1FFFF7E8)) + (*(uint32_t *)(0x1FFFF7E8 + 8))); // 唯一UID版本
-//	EXTI_Configuration_Init();
 
 	SysTick_CLKSourceConfig(SysTick_CLKSource_HCLK_Div8);
 	CapState.all = 0xffff;
 	LedState.bit.BackLight = 1;
 	while (1)
 	{
-//		if (UpPower.Flag_1S)
-//		{
-//			UpPower.Flag_1S = 0;
-//			ADC_init();
-//		}
-//		if (SYS_RunState.bit.DisplayInterface != DisplaySetParameter)
-//		{
-//			Net_Work();
-//		}
-//		if (UsartINF1.recieve_done_flag)
-//		{
-//			Modbus_deal();
-//			Uart1_Clear();
-//		}
-//		if (FFT.Getdataflag && Networking_Inf.network_state && SYS_RunState.bit.Master_Slave)
-//		{
-//			fft_measure_handle();
-//			FFT.Getdataflag = 0;
-//		}
-//		SaveSetParameter();
-//		SaveDelayActTim();
-//		SaveCalbration();
-//		SaveProductInformation();
-//		SaveZeroCalbration();
-		//IWDG_ReloadCounter(); // 每2s喂狗	*/
+		//		if (UpPower.Flag_1S)
+		//		{
+		//			UpPower.Flag_1S = 0;
+		//			ADC_init();
+		//		}
+		//		if (SYS_RunState.bit.DisplayInterface != DisplaySetParameter)
+		//		{
+		//			Net_Work();
+		//		}
+		//		if (UsartINF1.recieve_done_flag)
+		//		{
+		//			Modbus_deal();
+		//			Uart1_Clear();
+		//		}
+		//		if (FFT.Getdataflag && Networking_Inf.network_state && SYS_RunState.bit.Master_Slave)
+		//		{
+		//			fft_measure_handle();
+		//			FFT.Getdataflag = 0;
+		//		}
+		//		SaveSetParameter();
+		//		SaveDelayActTim();
+		//		SaveCalbration();
+		//		SaveProductInformation();
+		//		SaveZeroCalbration();
+		// IWDG_ReloadCounter(); // 每2s喂狗	*/
 	}
 }
 
 void RCC_Configuration(void)
 {
-	SystemInit();					 // 72m
-	//SCB->VTOR = FLASH_BASE | 0x2000; // 必须加在这行
+	SystemInit(); // 72m
+	// SCB->VTOR = FLASH_BASE | 0x2000; // 必须加在这行
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOC, ENABLE);
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);

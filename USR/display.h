@@ -107,7 +107,7 @@ void Err_state_control(void);
 // void DataSeparation(uint32_t data);
 // void DataSeparation2(uint32_t data);
 void Clear_Display(void);
-//void display_All(void);
+// void display_All(void);
 void Updata_Display2(void);
 void Updata_Display3(void);
 void SN74HC164_WriteData(uint8_t data);

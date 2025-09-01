@@ -140,17 +140,17 @@ void TIM2_IRQHandler(void)
 		//				delay1minSOK = 1;
 		//			}
 		//		}
-//		if (delay1minSOK)
-//		{
-//			
-//		}
-//		else
-//		{
-//			SwitchControl.Command[0] = 0;
-//			SwitchControl.Command[1] = 0;
-//			SwitchControl.Command[2] = 0;
-//			SwitchControl.Command[3] = 0;
-//		}
+		//		if (delay1minSOK)
+		//		{
+		//
+		//		}
+		//		else
+		//		{
+		//			SwitchControl.Command[0] = 0;
+		//			SwitchControl.Command[1] = 0;
+		//			SwitchControl.Command[2] = 0;
+		//			SwitchControl.Command[3] = 0;
+		//		}
 		SwitchSequenceControl();
 		//				HAL_GPIO_TogglePin(GPIOA, GPIO_Pin_8);
 		switch (Tim_index++)
@@ -238,13 +238,13 @@ void test(void)
 		if (open_close == 0)
 		{
 			SwitchControl.Command[0] = 1;
-			
+
 			open_close = 1;
 		}
 		else
 		{
 			SwitchControl.Command[0] = 2;
-			
+
 			open_close = 0;
 		}
 	}

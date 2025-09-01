@@ -46,13 +46,13 @@ void Updata_Display(void)
 	WriteAllData(ADD_SMG1, &Smg[0], 1); // LCD 显示第1位数字
 	WriteAllData(ADD_SMG2, &Smg[1], 1); // LCD 显示第2位数字
 	WriteAllData(ADD_SMG3, &Smg[2], 1); // LCD 显示第3位数字
-	//    WriteAllData(ADD_SMG4, &Smg[3], 1);   // LCD 显示第4位数字
-	//    WriteAllData(ADD_SMG5L, &Smg[4], 1);  // LCD 显示第5位数字
-	//    WriteAllData(ADD_SMG5H, &Smg[4], 1);  // LCD 显示第5位数字
-	//    WriteAllData(ADD_SMG6, &Smg[5], 1);   // LCD 显示第6位数字
-	//    WriteAllData(ADD_SIGN1, &SIGN[0], 1); // LCD 显示标记
-	//    WriteAllData(ADD_SIGN2, &SIGN[1], 1); // LCD 显示标记
-	//    WriteAllData(ADD_SIGN3, &SIGN[2], 1); // LCD 显示标记
+										//    WriteAllData(ADD_SMG4, &Smg[3], 1);   // LCD 显示第4位数字
+										//    WriteAllData(ADD_SMG5L, &Smg[4], 1);  // LCD 显示第5位数字
+										//    WriteAllData(ADD_SMG5H, &Smg[4], 1);  // LCD 显示第5位数字
+										//    WriteAllData(ADD_SMG6, &Smg[5], 1);   // LCD 显示第6位数字
+										//    WriteAllData(ADD_SIGN1, &SIGN[0], 1); // LCD 显示标记
+										//    WriteAllData(ADD_SIGN2, &SIGN[1], 1); // LCD 显示标记
+										//    WriteAllData(ADD_SIGN3, &SIGN[2], 1); // LCD 显示标记
 }
 void Updata_Display2(void)
 {
@@ -70,7 +70,7 @@ void Updata_Display3(void)
 	WriteAllData(ADD_SIGN3, &SIGN[2], 1); // LCD 显示标记
 }
 
-//void Display_PowerParameter_Slave(void)
+// void Display_PowerParameter_Slave(void)
 //{
 //	switch (Display_Index)
 //	{
@@ -104,7 +104,7 @@ void Updata_Display3(void)
 //	}
 //}
 
-//void Display_Networking(void)
+// void Display_Networking(void)
 //{
 //	static uint8_t SmileFaceTime = 0;
 //	static uint8_t SmileFacecount = 0;
@@ -152,7 +152,7 @@ void Updata_Display3(void)
 //	}
 //}
 
-//void Display_PowerParameter_Master(void)
+// void Display_PowerParameter_Master(void)
 //{
 ////	uint8_t i;
 //	static uint8_t updataPFtime = 0;
@@ -359,7 +359,7 @@ void Updata_Display3(void)
 //	}
 //}
 
-//void Display_SetParameter(void)
+// void Display_SetParameter(void)
 //{
 //	switch (Display_Index)
 //	{
@@ -732,39 +732,39 @@ void SN74HC164_WriteData(uint8_t data)
 uint32_t action_count = 0;
 void Display(void)
 {
-//	static uint8_t Alldisplaytime = 0;
-//	Alldisplaytime++;
-//	if (Alldisplaytime == 1) // 上电1S全显
-//	{
-////		display_All();
-//		Flag.bit.Alldisplay = 1;
-//	}
-//	if ((Alldisplaytime >= 2) && (Alldisplaytime < 4))
-//	{
-//		Flag.bit.Alldisplay = 0;
-//		LedState.all = 0x00;
-//		LedState.bit.BackLight = 1;
-//		SN74HC164_WriteData(LedState.all);
-//	}
-//	if (Alldisplaytime >= 4)
-//	{
-//		Alldisplaytime = 4;
-		// Clear_Display(); // 清屏
-//		Display_PowerParameter_Master();
-//		Display_PowerParameter_Slave();
-//		Display_Networking();
-//		Display_SetParameter();
-//		Display_StateSign();
-//		Err_state_control();
-		Smg[5] = Tab[action_count%10];
-		Smg[4] = Tab[action_count/10%10];
-		Smg[3] = Tab[action_count/100%10];
-		Smg[2] = Tab[action_count/1000%10];
-		Smg[1] = Tab[action_count/10000];
-		Smg[0] = Tab[0];
-		
-		Led_Flash_control();
-//	}
+	//	static uint8_t Alldisplaytime = 0;
+	//	Alldisplaytime++;
+	//	if (Alldisplaytime == 1) // 上电1S全显
+	//	{
+	////		display_All();
+	//		Flag.bit.Alldisplay = 1;
+	//	}
+	//	if ((Alldisplaytime >= 2) && (Alldisplaytime < 4))
+	//	{
+	//		Flag.bit.Alldisplay = 0;
+	//		LedState.all = 0x00;
+	//		LedState.bit.BackLight = 1;
+	//		SN74HC164_WriteData(LedState.all);
+	//	}
+	//	if (Alldisplaytime >= 4)
+	//	{
+	//		Alldisplaytime = 4;
+	// Clear_Display(); // 清屏
+	//		Display_PowerParameter_Master();
+	//		Display_PowerParameter_Slave();
+	//		Display_Networking();
+	//		Display_SetParameter();
+	//		Display_StateSign();
+	//		Err_state_control();
+	Smg[5] = Tab[action_count % 10];
+	Smg[4] = Tab[action_count / 10 % 10];
+	Smg[3] = Tab[action_count / 100 % 10];
+	Smg[2] = Tab[action_count / 1000 % 10];
+	Smg[1] = Tab[action_count / 10000];
+	Smg[0] = Tab[0];
+
+	Led_Flash_control();
+	//	}
 	//    Updata_Display();
 	//    SN74HC164_WriteData(LedState.all);
 }
@@ -846,37 +846,37 @@ void HAL_GPIO_TogglePin(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin)
 // }
 void Led_Flash_control(void)
 {
-//	switch (ErrNumber.Relay)
-//	{
-//	case 1:
-//		LedState.bit.LedA1 = ~LedState.bit.LedA1;
-//		break;
-//	case 2:
-////		LedState.bit.LedB1 = ~LedState.bit.LedB1;
-//		break;
-//	case 3:
-//		LedState.bit.LedA1 = ~LedState.bit.LedA1;
-//		break;
-//	case 4:
-//		LedState.bit.LedC1 = ~LedState.bit.LedC1;
-//		break;
-//	case 5:
-////		LedState.bit.LedB2 = ~LedState.bit.LedB2;
-//		break;
-//	case 6:
-//		LedState.bit.LedC1 = ~LedState.bit.LedC1;
-//		break;
-//	default:
-//		break;
-//	}
-  if(SendErrstate.bit.DelayG1)
-  {
-    LedState.bit.LedA1 = ~LedState.bit.LedA1;
-  }
-  if(SendErrstate.bit.DelayG2)
-  {
-   LedState.bit.LedC1 = ~LedState.bit.LedC1;
-  }
+	//	switch (ErrNumber.Relay)
+	//	{
+	//	case 1:
+	//		LedState.bit.LedA1 = ~LedState.bit.LedA1;
+	//		break;
+	//	case 2:
+	////		LedState.bit.LedB1 = ~LedState.bit.LedB1;
+	//		break;
+	//	case 3:
+	//		LedState.bit.LedA1 = ~LedState.bit.LedA1;
+	//		break;
+	//	case 4:
+	//		LedState.bit.LedC1 = ~LedState.bit.LedC1;
+	//		break;
+	//	case 5:
+	////		LedState.bit.LedB2 = ~LedState.bit.LedB2;
+	//		break;
+	//	case 6:
+	//		LedState.bit.LedC1 = ~LedState.bit.LedC1;
+	//		break;
+	//	default:
+	//		break;
+	//	}
+	if (SendErrstate.bit.DelayG1)
+	{
+		LedState.bit.LedA1 = ~LedState.bit.LedA1;
+	}
+	if (SendErrstate.bit.DelayG2)
+	{
+		LedState.bit.LedC1 = ~LedState.bit.LedC1;
+	}
 }
 // void DataSeparation(uint32_t data)
 // {
